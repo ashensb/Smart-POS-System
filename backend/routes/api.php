@@ -30,10 +30,20 @@ Route::middleware('auth:sanctum')->group(function () {
         return $request->user();
     });
 
-    // POS Direct Routes (React frontend base URL matching: /api/pos/data)
-    Route::get('/pos/data', [POSController::class, 'getPOSData']);
-    Route::post('/pos/checkout', [POSController::class, 'checkout']);
-    Route::get('/pos/recent-sales', [POSController::class, 'getRecentSales']);
+    // POS & Cashier Direct Routes
+    Route::prefix('pos')->group(function () {
+        Route::get('/data', [POSController::class, 'getPOSData']);
+        Route::get('/products', [POSController::class, 'getProducts']);
+        Route::post('/checkout', [POSController::class, 'checkout']);
+        Route::get('/dashboard-stats', [POSController::class, 'getDashboardStats']);
+        Route::get('/sales', [POSController::class, 'getTodaySales']);
+        Route::get('/recent-sales', [POSController::class, 'getRecentSales']);
+        Route::get('/returns/search', [POSController::class, 'searchInvoiceForReturn']);
+        Route::post('/returns', [POSController::class, 'processReturn']);
+        Route::get('/shift/current', [POSController::class, 'getCurrentShift']);
+        Route::post('/shift/open', [POSController::class, 'openShift']);
+        Route::post('/shift/close', [POSController::class, 'closeShift']);
+    });
 
     // Admin Routes
     Route::middleware('role:admin')->prefix('admin')->group(function () {

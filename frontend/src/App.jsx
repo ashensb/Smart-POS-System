@@ -19,10 +19,12 @@ import Sales from './components/admin/Sales';
 import Reports from './components/admin/Reports';
 import Users from './components/admin/Users';
 
-// Cashier / User Components
+// Cashier / User Components (6 Core Modules)
 import UserDashboard from './components/user/UserDashboard';
-import UserProducts from './components/user/UserProducts';
+import POSTerminal from './components/user/POSTerminal';
+import TodaySales from './components/user/TodaySales';
 import Returns from './components/user/Returns';
+import StockLookup from './components/user/StockLookup';
 import Shift from './components/user/Shift';
 
 export default function App() {
@@ -42,20 +44,19 @@ export default function App() {
             <Route path="users" element={<Users />} />
           </Route>
 
-          {/* Cashier Routes */}
+          {/* Cashier Routes (6 Core Modules) */}
           <Route path="/cashier" element={<UserLayout />}>
             <Route index element={<Navigate to="dashboard" replace />} />
             <Route path="dashboard" element={<UserDashboard />} />
-            {/* POS Terminal Mode */}
-            <Route path="terminal" element={<UserProducts isStockOnly={false} />} />
-            <Route path="sales" element={<Sales />} />
+            <Route path="terminal" element={<POSTerminal />} />
+            <Route path="sales" element={<TodaySales />} />
             <Route path="returns" element={<Returns />} />
-            {/* Stock Lookup Mode */}
-            <Route path="stock" element={<UserProducts isStockOnly={true} />} />
+            <Route path="stock" element={<StockLookup />} />
             <Route path="shift" element={<Shift />} />
           </Route>
 
-          {/* Fallback & Legacy Routes */}
+          {/* Legacy / Fallback Routes */}
+          <Route path="/user/products" element={<Navigate to="/cashier/terminal" replace />} />
           <Route path="/user/*" element={<Navigate to="/cashier/dashboard" replace />} />
           <Route path="*" element={<Navigate to="/login" replace />} />
         </Routes>

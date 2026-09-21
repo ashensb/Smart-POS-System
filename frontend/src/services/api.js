@@ -1,7 +1,8 @@
 import axios from 'axios';
 
+// Use environment variable if set, otherwise fallback to relative /api or direct localhost
 const API = axios.create({
-  baseURL: 'http://smart-pos-backend.test/api',
+  baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
   headers: {
     'Content-Type': 'application/json',
     'Accept': 'application/json',
