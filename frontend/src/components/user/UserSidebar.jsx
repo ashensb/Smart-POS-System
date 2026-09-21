@@ -2,17 +2,18 @@ import React from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { 
     LayoutDashboard, 
-    Package, 
-    ShoppingCart, 
-    Info, 
-    PhoneCall, 
+    Monitor, 
+    Receipt, 
+    RotateCcw, 
+    Search, 
+    Wallet, 
     LogOut, 
     Store 
 } from 'lucide-react';
 import { logout, getCurrentUser } from '../../services/auth';
 import { useCart } from '../../context/CartContext';
 
-export default function UserSidebar() {
+export default function CashierSidebar() {
     const navigate = useNavigate();
     const user = getCurrentUser();
     const { totalCartCount } = useCart();
@@ -23,16 +24,17 @@ export default function UserSidebar() {
     };
 
     const navItems = [
-        { path: '/user/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-        { path: '/user/products', label: 'Products', icon: Package },
-        { path: '/user/cart', label: 'Cart', icon: ShoppingCart, badge: totalCartCount },
-        { path: '/user/about', label: 'About Us', icon: Info },
-        { path: '/user/contact', label: 'Contact Us', icon: PhoneCall },
+        { path: '/cashier/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+        { path: '/cashier/terminal', label: 'POS Terminal', icon: Monitor, badge: totalCartCount },
+        { path: '/cashier/sales', label: "Today's Sales", icon: Receipt },
+        { path: '/cashier/returns', label: 'Returns & Refunds', icon: RotateCcw },
+        { path: '/cashier/stock', label: 'Stock Lookup', icon: Search },
+        { path: '/cashier/shift', label: 'Register / Shift', icon: Wallet },
     ];
 
     return (
         <aside className="w-64 bg-slate-900 text-slate-300 flex flex-col justify-between h-screen shrink-0 border-r border-slate-800">
-            {/* Top Logo */}
+            {/* Top Logo & Portal Title */}
             <div>
                 <div className="p-5 flex items-center gap-3 border-b border-slate-800">
                     <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center text-white font-bold shadow-lg shadow-blue-500/30">
@@ -40,7 +42,7 @@ export default function UserSidebar() {
                     </div>
                     <div>
                         <h2 className="font-bold text-white text-base tracking-wide">Smart POS</h2>
-                        <span className="text-[11px] text-slate-400 font-medium">User Portal</span>
+                        <span className="text-[11px] text-blue-400 font-semibold uppercase tracking-wider">Cashier Portal</span>
                     </div>
                 </div>
 
@@ -65,7 +67,7 @@ export default function UserSidebar() {
                                     <span>{item.label}</span>
                                 </div>
                                 {item.badge > 0 && (
-                                    <span className="bg-red-500 text-white text-[10px] px-2 py-0.5 rounded-full font-bold">
+                                    <span className="bg-emerald-500 text-white text-[10px] px-2 py-0.5 rounded-full font-bold">
                                         {item.badge}
                                     </span>
                                 )}
@@ -75,15 +77,15 @@ export default function UserSidebar() {
                 </nav>
             </div>
 
-            {/* Bottom User Info & Logout */}
+            {/* Bottom Cashier Info & Logout */}
             <div className="p-4 border-t border-slate-800 space-y-3">
                 <div className="flex items-center gap-3 px-2">
-                    <div className="w-9 h-9 bg-slate-800 rounded-full flex items-center justify-center font-bold text-white text-xs border border-slate-700">
-                        {user?.name ? user.name.charAt(0).toUpperCase() : 'U'}
+                    <div className="w-9 h-9 bg-blue-500/10 text-blue-400 rounded-full flex items-center justify-center font-bold text-xs border border-blue-500/20">
+                        {user?.name ? user.name.charAt(0).toUpperCase() : 'C'}
                     </div>
                     <div className="overflow-hidden">
-                        <p className="text-xs font-semibold text-white truncate">{user?.name || 'User'}</p>
-                        <p className="text-[10px] text-slate-500 truncate">{user?.email || 'user@gmail.com'}</p>
+                        <p className="text-xs font-semibold text-white truncate">{user?.name || 'Cashier User'}</p>
+                        <p className="text-[10px] text-slate-500 truncate">{user?.email || 'cashier@pos.com'}</p>
                     </div>
                 </div>
 

@@ -19,12 +19,11 @@ import Sales from './components/admin/Sales';
 import Reports from './components/admin/Reports';
 import Users from './components/admin/Users';
 
-// User Components
+// Cashier / User Components
 import UserDashboard from './components/user/UserDashboard';
 import UserProducts from './components/user/UserProducts';
-import Cart from './components/user/Cart';
-import AboutUs from './components/user/AboutUs';
-import ContactUs from './components/user/ContactUs';
+import Returns from './components/user/Returns';
+import Shift from './components/user/Shift';
 
 export default function App() {
   return (
@@ -33,7 +32,7 @@ export default function App() {
         <Routes>
           <Route path="/login" element={<Login />} />
 
-          {/* Admin Routes */}
+          {/* Admin Routes - Unchanged */}
           <Route path="/admin" element={<AdminLayout />}>
             <Route index element={<Dashboard />} />
             <Route path="categories" element={<Categories />} />
@@ -43,16 +42,19 @@ export default function App() {
             <Route path="users" element={<Users />} />
           </Route>
 
-          {/* User Routes */}
-          <Route path="/user" element={<UserLayout />}>
+          {/* Cashier Routes */}
+          <Route path="/cashier" element={<UserLayout />}>
             <Route index element={<Navigate to="dashboard" replace />} />
             <Route path="dashboard" element={<UserDashboard />} />
-            <Route path="products" element={<UserProducts />} />
-            <Route path="cart" element={<Cart />} />
-            <Route path="about" element={<AboutUs />} />
-            <Route path="contact" element={<ContactUs />} />
+            <Route path="terminal" element={<UserProducts />} />
+            <Route path="sales" element={<Sales />} />
+            <Route path="returns" element={<Returns />} />
+            <Route path="stock" element={<UserProducts />} />
+            <Route path="shift" element={<Shift />} />
           </Route>
 
+          {/* Fallback & Legacy Routes */}
+          <Route path="/user/*" element={<Navigate to="/cashier/dashboard" replace />} />
           <Route path="*" element={<Navigate to="/login" replace />} />
         </Routes>
       </BrowserRouter>
