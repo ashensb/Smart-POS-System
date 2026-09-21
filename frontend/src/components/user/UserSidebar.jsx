@@ -11,21 +11,20 @@ import {
     Store 
 } from 'lucide-react';
 import { logout, getCurrentUser } from '../../services/auth';
-import { useCart } from '../../context/CartContext';
 
 export default function CashierSidebar() {
     const navigate = useNavigate();
     const user = getCurrentUser();
-    const { totalCartCount } = useCart();
 
     const handleLogout = () => {
         logout();
         navigate('/login');
     };
 
+    // Badge logic completely removed from navItems
     const navItems = [
         { path: '/cashier/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-        { path: '/cashier/terminal', label: 'POS Terminal', icon: Monitor, badge: totalCartCount },
+        { path: '/cashier/terminal', label: 'POS Terminal', icon: Monitor },
         { path: '/cashier/sales', label: "Today's Sales", icon: Receipt },
         { path: '/cashier/returns', label: 'Returns & Refunds', icon: RotateCcw },
         { path: '/cashier/stock', label: 'Stock Lookup', icon: Search },
@@ -66,11 +65,7 @@ export default function CashierSidebar() {
                                     <Icon size={18} />
                                     <span>{item.label}</span>
                                 </div>
-                                {item.badge > 0 && (
-                                    <span className="bg-emerald-500 text-white text-[10px] px-2 py-0.5 rounded-full font-bold">
-                                        {item.badge}
-                                    </span>
-                                )}
+                                {/* Item badge condition removed from here */}
                             </NavLink>
                         );
                     })}

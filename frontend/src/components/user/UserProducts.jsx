@@ -9,7 +9,6 @@ import {
     X, 
     ShoppingCart, 
     Check, 
-    Info, 
     Tag 
 } from 'lucide-react';
 
@@ -79,7 +78,7 @@ export default function UserProducts() {
     };
 
     const handleAddToCartFromModal = () => {
-        if (selectedProduct) {
+        if (selectedProduct && selectedProduct.stock_quantity > 0) {
             addToCart(selectedProduct, modalQty);
             setAddedSuccess(true);
             setTimeout(() => {
@@ -168,9 +167,19 @@ export default function UserProducts() {
                                         ) : (
                                             <Package size={40} className="text-slate-300" />
                                         )}
-                                        {p.stock_quantity <= 5 && (
+
+                                        {/* Stock Badges */}
+                                        {p.stock_quantity <= 0 ? (
+                                            <span className="absolute top-2 right-2 bg-red-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow">
+                                                Out of Stock
+                                            </span>
+                                        ) : p.stock_quantity <= 5 ? (
                                             <span className="absolute top-2 right-2 bg-amber-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow">
-                                                Low Stock
+                                                Low Stock ({p.stock_quantity})
+                                            </span>
+                                        ) : (
+                                            <span className="absolute top-2 right-2 bg-emerald-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow">
+                                                In Stock ({p.stock_quantity})
                                             </span>
                                         )}
                                     </div>
@@ -179,7 +188,12 @@ export default function UserProducts() {
                                         <h4 className="font-bold text-slate-800 text-sm group-hover:text-blue-600 transition truncate leading-snug">
                                             {p.name}
                                         </h4>
-                                        <p className="text-[11px] text-slate-400 mt-0.5">SKU: {p.sku || 'N/A'}</p>
+                                        <div className="flex justify-between items-center mt-1">
+                                            <span className="text-[11px] text-slate-400">SKU: {p.sku || 'N/A'}</span>
+                                            <span className={`text-[11px] font-bold ${p.stock_quantity > 0 ? 'text-slate-600' : 'text-red-500'}`}>
+                                                Qty: {p.stock_quantity}
+                                            </span>
+                                        </div>
                                     </div>
                                 </div>
 
@@ -192,12 +206,13 @@ export default function UserProducts() {
                                     </div>
 
                                     <button 
+                                        disabled={p.stock_quantity <= 0}
                                         onClick={(e) => {
                                             e.stopPropagation();
                                             addToCart(p);
                                         }}
-                                        className="bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white p-2 rounded-xl transition duration-200 flex items-center gap-1 font-semibold text-xs"
-                                        title="Quick Add to Cart"
+                                        className="bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white disabled:bg-slate-200 disabled:text-slate-400 p-2 rounded-xl transition duration-200 flex items-center gap-1 font-semibold text-xs"
+                                        title={p.stock_quantity <= 0 ? "Out of Stock" : "Quick Add to Cart"}
                                     >
                                         <Plus size={16} />
                                     </button>
@@ -213,7 +228,6 @@ export default function UserProducts() {
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
                     <div className="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl relative overflow-hidden flex flex-col md:flex-row gap-6 border border-slate-100">
                         
-                        {/* Close button */}
                         <button 
                             onClick={closeModal}
                             className="absolute top-4 right-4 bg-slate-100 hover:bg-slate-200 text-slate-600 p-2 rounded-full transition z-10"
@@ -221,8 +235,7 @@ export default function UserProducts() {
                             <X size={18} />
                         </button>
 
-                        {/* Image side */}
-                        <div className="w-full md:w-1/2 h-64 md:h-auto bg-slate-50 rounded-2xl overflow-hidden border border-slate-100 flex items-center justify-center shrink-0">
+                        <div className="w-full md:w-1/2 h-64 md:h-auto bg-slate-50 rounded-2xl overflow-hidden border border-slate-100 flex items-center justify-center shrink-0 relative">
                             {selectedProduct.image ? (
                                 <img 
                                     src={getImageUrl(selectedProduct.image)} 
@@ -234,7 +247,6 @@ export default function UserProducts() {
                             )}
                         </div>
 
-                        {/* Details side */}
                         <div className="w-full md:w-1/2 flex flex-col justify-between space-y-4">
                             <div className="space-y-3">
                                 <div className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-blue-50 text-blue-600 rounded-lg text-xs font-semibold">
@@ -252,9 +264,9 @@ export default function UserProducts() {
 
                                 <div className="space-y-1 text-xs text-slate-500 border-t border-b border-slate-100 py-3">
                                     <p className="flex justify-between">
-                                        <span className="font-medium text-slate-600">Availability:</span>
+                                        <span className="font-medium text-slate-600">Availability / Stock:</span>
                                         <span className={`font-bold ${selectedProduct.stock_quantity > 0 ? 'text-emerald-600' : 'text-red-500'}`}>
-                                            {selectedProduct.stock_quantity > 0 ? `In Stock (${selectedProduct.stock_quantity})` : 'Out of Stock'}
+                                            {selectedProduct.stock_quantity > 0 ? `In Stock (${selectedProduct.stock_quantity} available)` : 'Out of Stock'}
                                         </span>
                                     </p>
                                     <p className="flex justify-between">
@@ -270,21 +282,22 @@ export default function UserProducts() {
                                 )}
                             </div>
 
-                            {/* Modal Action Controls */}
                             <div className="space-y-3 pt-2">
                                 <div className="flex items-center gap-3">
                                     <span className="text-xs font-semibold text-slate-600">Quantity:</span>
                                     <div className="flex items-center bg-slate-100 rounded-xl border border-slate-200">
                                         <button 
                                             onClick={() => setModalQty((q) => Math.max(1, q - 1))}
-                                            className="px-3 py-1.5 text-slate-600 font-bold hover:bg-slate-200 rounded-l-xl"
+                                            disabled={selectedProduct.stock_quantity <= 0}
+                                            className="px-3 py-1.5 text-slate-600 font-bold hover:bg-slate-200 rounded-l-xl disabled:opacity-50"
                                         >
                                             -
                                         </button>
                                         <span className="px-3 text-xs font-bold text-slate-800">{modalQty}</span>
                                         <button 
                                             onClick={() => setModalQty((q) => Math.min(selectedProduct.stock_quantity, q + 1))}
-                                            className="px-3 py-1.5 text-slate-600 font-bold hover:bg-slate-200 rounded-r-xl"
+                                            disabled={selectedProduct.stock_quantity <= 0 || modalQty >= selectedProduct.stock_quantity}
+                                            className="px-3 py-1.5 text-slate-600 font-bold hover:bg-slate-200 rounded-r-xl disabled:opacity-50"
                                         >
                                             +
                                         </button>
@@ -297,7 +310,7 @@ export default function UserProducts() {
                                     className={`w-full py-3 rounded-xl font-bold text-xs sm:text-sm flex justify-center items-center gap-2 transition shadow-lg ${
                                         addedSuccess 
                                             ? 'bg-emerald-600 text-white shadow-emerald-200'
-                                            : 'bg-blue-600 hover:bg-blue-700 text-white shadow-blue-200 disabled:bg-slate-300'
+                                            : 'bg-blue-600 hover:bg-blue-700 text-white shadow-blue-200 disabled:bg-slate-300 disabled:shadow-none'
                                     }`}
                                 >
                                     {addedSuccess ? (
@@ -306,7 +319,7 @@ export default function UserProducts() {
                                         </>
                                     ) : (
                                         <>
-                                            <ShoppingCart size={18} /> Add to Cart
+                                            <ShoppingCart size={18} /> {selectedProduct.stock_quantity > 0 ? 'Add to Cart' : 'Out of Stock'}
                                         </>
                                     )}
                                 </button>

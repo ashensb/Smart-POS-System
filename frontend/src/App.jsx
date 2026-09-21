@@ -32,7 +32,7 @@ export default function App() {
         <Routes>
           <Route path="/login" element={<Login />} />
 
-          {/* Admin Routes - Unchanged */}
+          {/* Admin Routes */}
           <Route path="/admin" element={<AdminLayout />}>
             <Route index element={<Dashboard />} />
             <Route path="categories" element={<Categories />} />
@@ -46,10 +46,12 @@ export default function App() {
           <Route path="/cashier" element={<UserLayout />}>
             <Route index element={<Navigate to="dashboard" replace />} />
             <Route path="dashboard" element={<UserDashboard />} />
-            <Route path="terminal" element={<UserProducts />} />
+            {/* POS Terminal Mode */}
+            <Route path="terminal" element={<UserProducts isStockOnly={false} />} />
             <Route path="sales" element={<Sales />} />
             <Route path="returns" element={<Returns />} />
-            <Route path="stock" element={<UserProducts />} />
+            {/* Stock Lookup Mode */}
+            <Route path="stock" element={<UserProducts isStockOnly={true} />} />
             <Route path="shift" element={<Shift />} />
           </Route>
 

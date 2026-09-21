@@ -10,7 +10,8 @@ import {
     X,
     Eye,
     Tag,
-    ShoppingBagIcon
+    ShoppingBagIcon,
+    Layers
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
@@ -164,7 +165,7 @@ export default function UserDashboard() {
                                 onClick={() => setSelectedProduct(item)}
                                 className="bg-slate-50 hover:bg-white rounded-2xl border border-slate-200/90 hover:border-blue-500/30 shadow-xs hover:shadow-xl transition-all duration-300 cursor-pointer overflow-hidden group flex flex-col justify-between transform hover:-translate-y-1.5"
                             >
-                                {/* Product Image */}
+                                {/* Product Image & Badges */}
                                 <div className="w-full h-48 bg-slate-200/50 overflow-hidden relative flex items-center justify-center">
                                     {item.image ? (
                                         <img 
@@ -180,6 +181,21 @@ export default function UserDashboard() {
                                         <Package size={40} className="text-slate-300" />
                                     )}
 
+                                    {/* Stock Badge Overlay */}
+                                    {item.stock_quantity <= 0 ? (
+                                        <span className="absolute top-2 right-2 bg-red-600 text-white text-[10px] font-extrabold px-2.5 py-1 rounded-full shadow">
+                                            Out of Stock
+                                        </span>
+                                    ) : item.stock_quantity <= 5 ? (
+                                        <span className="absolute top-2 right-2 bg-amber-500 text-white text-[10px] font-extrabold px-2.5 py-1 rounded-full shadow">
+                                            Stock: {item.stock_quantity}
+                                        </span>
+                                    ) : (
+                                        <span className="absolute top-2 right-2 bg-slate-800/80 backdrop-blur-md text-white text-[10px] font-extrabold px-2.5 py-1 rounded-full shadow">
+                                            Stock: {item.stock_quantity}
+                                        </span>
+                                    )}
+
                                     {/* Hover Overlay */}
                                     <div className="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 backdrop-blur-[2px] flex items-center justify-center">
                                         <span className="bg-white/90 text-slate-800 text-xs font-bold px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-lg transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
@@ -188,10 +204,11 @@ export default function UserDashboard() {
                                     </div>
                                 </div>
 
-                                {/* Content Details (Clean) */}
+                                {/* Content Details */}
                                 <div className="p-4 space-y-2 flex-1 flex flex-col justify-between">
                                     <div>
                                         <h4 className="font-bold text-slate-800 text-base group-hover:text-blue-600 transition-colors line-clamp-1">{item.name}</h4>
+                                        <p className="text-[11px] text-slate-400 mt-0.5">SKU: {item.sku || 'N/A'}</p>
                                     </div>
 
                                     <div className="pt-3 border-t border-slate-100 flex justify-between items-center mt-2">
@@ -212,7 +229,10 @@ export default function UserDashboard() {
 
             {/* Clean Animated Modal View */}
             {selectedProduct && (
-                <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md flex justify-center items-center z-50 p-4 transition-all duration-300">
+                <div 
+                    className="fixed inset-0 bg-slate-900/60 backdrop-blur-md flex justify-center items-center z-50 p-4 transition-all duration-300"
+                    onClick={() => setSelectedProduct(null)}
+                >
                     <div 
                         className="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl relative space-y-5 animate-in fade-in zoom-in-95 duration-200 border border-slate-100"
                         onClick={(e) => e.stopPropagation()}
@@ -241,32 +261,35 @@ export default function UserDashboard() {
                             <p className="text-xs text-slate-500 leading-relaxed pt-1">{selectedProduct.description || 'No specific product description provided.'}</p>
                         </div>
 
-                        <div className="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/60 flex items-center justify-between">
-                            <div className="flex items-center gap-2.5">
-                                <div className="p-2 bg-blue-50 text-blue-600 rounded-xl">
-                                    <Tag size={18} />
+                        <div className="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/60 space-y-2">
+                            <div className="flex items-center justify-between">
+                                <div className="flex items-center gap-2.5">
+                                    <div className="p-2 bg-blue-50 text-blue-600 rounded-xl">
+                                        <Tag size={18} />
+                                    </div>
+                                    <div>
+                                        <p className="text-[10px] text-slate-400 font-semibold">Selling Price</p>
+                                        <p className="font-extrabold text-blue-600 text-base">Rs. {Number(selectedProduct.price).toFixed(2)}</p>
+                                    </div>
                                 </div>
-                                <div>
-                                    <p className="text-[10px] text-slate-400 font-semibold">Selling Price</p>
-                                    <p className="font-extrabold text-blue-600 text-base">Rs. {Number(selectedProduct.price).toFixed(2)}</p>
+                                <div className="text-right">
+                                    <p className="text-[10px] text-slate-400 font-semibold">Available Stock</p>
+                                    <p className={`font-extrabold text-sm ${selectedProduct.stock_quantity > 0 ? 'text-emerald-600' : 'text-red-500'}`}>
+                                        {selectedProduct.stock_quantity > 0 ? `${selectedProduct.stock_quantity} Units` : 'Out of Stock'}
+                                    </p>
                                 </div>
                             </div>
                         </div>
 
-                        <div className="flex gap-3 pt-1">
-                            <button
-                                onClick={() => setSelectedProduct(null)}
-                                className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3 rounded-xl text-xs transition-colors"
-                            >
-                                Close
-                            </button>
-                            <button
-                                onClick={() => navigate('/user/products')}
-                                className="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl text-xs shadow-lg shadow-blue-500/25 transition-all flex justify-center items-center gap-2"
-                            >
-                                Go to POS Terminal
-                            </button>
-                        </div>
+                        <button
+                            onClick={() => {
+                                setSelectedProduct(null);
+                                navigate('/user/products');
+                            }}
+                            className="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm transition shadow-lg shadow-blue-500/20"
+                        >
+                            Open in Catalog / Order Now
+                        </button>
                     </div>
                 </div>
             )}
